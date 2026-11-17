@@ -1,0 +1,81 @@
+---
+source: ⚠️ Jupyter Notebook
+title: Observability for Baidu Qianfan with Langfuse
+sidebarTitle: Baidu Qianfan
+logo: /images/integrations/baidu-qianfan_icon.svg
+description: Learn how to trace Baidu Qianfan API calls, including ERNIE models, with Langfuse using the OpenAI SDK drop-in replacement.
+category: Integrations
+---
+
+# Observability for Baidu Qianfan with Langfuse
+
+This guide shows how to trace **Baidu Qianfan** API calls with **Langfuse** using the OpenAI SDK drop-in replacement.
+
+> **What is Baidu Qianfan?** [Baidu Qianfan](https://intl.cloud.baidu.com/en/doc/qianfan/s/qm8qxemze-intl-en) is Baidu AI Cloud's large model service and agent development platform. It serves Baidu's ERNIE models and other popular models through an OpenAI-compatible API.
+
+> **What is Langfuse?** [Langfuse](https://langfuse.com) is an open-source AI engineering platform that helps teams trace, debug, and evaluate their LLM applications. Use [Langfuse Cloud](https://langfuse.com/cloud) (hosted by Langfuse, free tier, no infrastructure to run) or [self-host](https://langfuse.com/self-hosting) it.
+
+<Steps>
+## Step 1: Install Dependencies
+
+```python
+%pip install openai langfuse
+```
+
+## Step 2: Set Up Environment Variables
+
+Get your Langfuse keys from the project settings in [Langfuse Cloud](https://langfuse.com/cloud) or set up [self-hosting](https://langfuse.com/self-hosting). Create a Qianfan API key in the [Baidu AI Cloud console](https://console.bce.baidu.com/iam/#/iam/apikey/list).
+
+```python
+import os
+
+# Get keys for your project from the project settings page: https://langfuse.com/cloud
+os.environ.setdefault("LANGFUSE_PUBLIC_KEY", "pk-lf-...");
+os.environ.setdefault("LANGFUSE_SECRET_KEY", "sk-lf-...");
+os.environ.setdefault("LANGFUSE_BASE_URL", "https://cloud.langfuse.com"); # 🇪🇺 EU region (API host)
+# Other Langfuse data regions include 🇺🇸 US: https://us.cloud.langfuse.com, 🇯🇵 Japan: https://jp.cloud.langfuse.com and ⚕️ HIPAA: https://hipaa.cloud.langfuse.com
+
+# Qianfan API key and base URL
+os.environ.setdefault("QIANFAN_API_KEY", "bce-v3/ALTAK-...");
+os.environ.setdefault("QIANFAN_BASE_URL", "https://api.baiduqianfan.ai/v1"); # 🌐 International
+# 🇨🇳 China: https://qianfan.baidubce.com/v2
+```
+
+## Step 3: Use Langfuse OpenAI Drop-in Replacement
+
+Instead of importing `openai` directly, import it from `langfuse.openai`. Requests made through this client are automatically traced in Langfuse. Point the client at the Qianfan base URL and authenticate with your Qianfan API key.
+
+```python
+from langfuse.openai import openai
+
+client = openai.OpenAI(
+    api_key=os.environ.get("QIANFAN_API_KEY"),
+    base_url=os.environ.get("QIANFAN_BASE_URL"),
+)
+```
+
+## Step 4: Run an Example
+
+Send a chat completion request to ERNIE 5.5 Flash Preview. To call another model, use a model ID from the Qianfan model list for the [international site](https://intl.cloud.baidu.com/en/doc/qianfan/s/7m95lyy43-intl-en) or the [China site](https://cloud.baidu.com/doc/qianfan-docs/s/7m95lyy43).
+
+```python
+response = client.chat.completions.create(
+    model="ernie-5.5-flash-preview",
+    messages=[
+        {"role": "system", "content": "You are a helpful assistant."},
+        {"role": "user", "content": "Why is open source important?"},
+    ],
+    name="Baidu-Qianfan-Trace",  # name of the generation in Langfuse
+)
+print(response.choices[0].message.content)
+```
+
+## Step 5: View Traces in Langfuse
+
+After running the example, open [Langfuse Cloud](https://langfuse.com/cloud) to see the full trace including prompts, completions, token usage, and latency.
+
+</Steps>
+
+import LearnMore from "@/components-mdx/integration-learn-more.mdx";
+
+<LearnMore />
