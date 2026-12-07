@@ -446,7 +446,7 @@
   },
   {
     "notebook": "integration_baidu-qianfan.ipynb",
-    "docsPath": "integrations/model-providers/baidu-qianfan",
+    "docsPath": "integrations/gateways/baidu-qianfan",
     "isGuide": false
   }
 ]
